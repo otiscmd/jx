@@ -47,7 +47,16 @@
     if (r?.error) set(btn, "error", r.error); else set(btn, r.result);
   }
 
+  // 小窗口里的开关：关掉后隐藏按钮，也不再读取页面
+  let off = true;
+  function turn(v) {
+    off = v;
+    document.documentElement.toggleAttribute("data-archive-off", off);
+    scan();
+  }
+
   function scan() {
+    if (off) return;
     for (const article of document.querySelectorAll("article")) {
       const p = readPost(article);
       if (!p) continue;
@@ -66,5 +75,6 @@
   let timer = 0;
   new MutationObserver(() => { timer ||= setTimeout(() => { timer = 0; scan(); }, 300); })
     .observe(document.body, { childList: true, subtree: true });
-  scan();
+  chrome.storage.onChanged.addListener(c => { if (c.off) turn(!!c.off.newValue); });
+  chrome.storage.local.get("off").then(r => turn(!!r.off));
 })();

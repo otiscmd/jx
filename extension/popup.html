@@ -28,7 +28,14 @@ u { display: block; height: 6px; background: #d5dbdf; }
 /* 标志里的录像红点 */
 .bar b::after { content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #d93a32; box-shadow: 0 0 0 2px #fff; animation: rec 2.4s ease-in-out infinite; }
 
-.say { text-align: center; }
+.say { display: flex; align-items: center; justify-content: center; gap: 12px; width: fit-content; margin: 0 auto; cursor: pointer; }
+.on { appearance: none; position: relative; flex: none; width: 36px; height: 20px; margin: 0; border-radius: 10px; background: #66737c; cursor: pointer; }
+.on::after { content: ""; position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; }
+.on:checked { background: #d93a32; }
+.on:checked::after { left: 18px; }
+.on:focus-visible { outline: 2px solid #eef2f3; outline-offset: 2px; }
+/* 关掉时，上面演示的“收录”也消失 */
+body:has(.on:not(:checked)) .bar b { visibility: hidden; }
 .new { display: block; width: fit-content; margin: 8px auto 0; padding: 3px 14px; border: 1px solid rgba(238, 242, 243, .4); border-radius: 14px; font-size: 13px; }
 .new[hidden] { display: none; }
 .new:hover { background: #eef2f3; color: #1b2126; }
@@ -61,7 +68,7 @@ u { display: block; height: 6px; background: #d5dbdf; }
     </div>
   </div>
 </div>
-<p class="say">在 X 的帖子下方，点“收录”</p>
+<label class="say">在 X 的帖子下方显示“收录”<input class="on" type="checkbox" role="switch" checked></label>
 <a class="new" target="_blank" rel="noopener" hidden>有新版本，去下载</a>
 <div class="foot">
   <a class="open" href="http://localhost:4173/" target="_blank" rel="noopener">打开网站</a>
