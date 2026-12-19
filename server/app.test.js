@@ -175,5 +175,8 @@ test("插件压缩包能解开，且不含测试文件", async () => {
   const out = await onlineZip("https://a.example");
   assert.ok(!out.includes("localhost"));
   assert.ok(out.includes('href="https://a.example/"'));
+  const store = await onlineZip("https://a.example", "");   // 商店要求 manifest.json 在最外层
+  assert.equal(store.toString("latin1", 30, 30 + store.readUInt16LE(26)), "background.js");
+  assert.ok(!store.includes("archive-extension/"));
   assert.ok(out.includes('SITE = "https://a.example"') && out.includes('"https://a.example/*"'));
 });

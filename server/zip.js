@@ -1,4 +1,4 @@
-// 把插件文件夹打成 zip，供网页下载。文件很小，不压缩
+// 把插件文件夹打成 zip，供网页下载。文件很小，不压缩。name 为空时，文件直接放在最外层
 import { readdir, readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { crc32 } from "node:zlib";
@@ -10,7 +10,7 @@ export async function zipFolder(dir, name, edit = data => data) {
   const files = [], index = [];
   let at = 0;
   for (const path of entries) {
-    const data = edit(await readFile(path), path), label = Buffer.from(name + path.slice(dir.length).replaceAll("\\", "/"));
+    const data = edit(await readFile(path), path), label = Buffer.from((name + path.slice(dir.length).replaceAll("\\", "/")).replace(/^\//, ""));
     const meta = Buffer.alloc(26);             // 两处表头里相同的部分
     meta.writeUInt16LE(20, 0);                 // 需要的版本 2.0
     meta.writeUInt16LE(0x800, 2);              // 文件名是 UTF-8

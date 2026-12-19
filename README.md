@@ -51,6 +51,7 @@ npm start
 ## 文件
 
 - `site/` 网页，`server/` 后台，`extension/` 插件，`cloudflare/` 线上版的入口和设置
+- `store/` Chrome 商店的文字和图片，`npm run store` 打包上传用的插件
 - `private/` 本机的数据库和管理密钥，第一次启动时自动生成，不进 git。**不要公开**
 
 ## 致谢

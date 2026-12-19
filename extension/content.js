@@ -1,4 +1,5 @@
 (() => {
+  const SITE = "http://localhost:4173";   // 发布时会换成正式网址
   const LABEL = { idle: "收录", busy: "收录中…", pending: "已提交", duplicate: "已在网站上" };
 
   function set(btn, state, text) {
@@ -7,7 +8,29 @@
     btn.disabled = state === "busy";   // 提交过也可以再点，用来更新
   }
 
+  // 第一次使用时，先说清楚会发送什么，同意后才发送；只问一次
+  async function agreed() {
+    if ((await chrome.storage.local.get("agreed")).agreed) return true;
+    const box = document.createElement("dialog");
+    box.className = "archive-ask";
+    box.lang = "zh-CN";
+    box.innerHTML = `<h2>收录这条帖子？</h2>
+      <p>点“收录”时，插件会把<b>这条帖子</b>的链接、正文、互动数字和头像地址发送到存档网站，审核通过后公开显示。</p>
+      <p>除此之外，不发送任何其他信息。</p>
+      <p><a href="${SITE}/privacy.html" target="_blank" rel="noopener">隐私说明</a></p>
+      <form method="dialog"><button value="no" autofocus>取消</button><button value="yes">同意并收录</button></form>`;
+    document.body.append(box);
+    box.showModal();
+    await new Promise(r => box.addEventListener("close", r, { once: true }));
+    box.remove();
+    if (box.returnValue !== "yes") return false;
+    await chrome.storage.local.set({ agreed: true });
+    return true;
+  }
+
   async function send(btn, article) {
+    try { if (!await agreed()) return; }
+    catch { return set(btn, "error", "插件已更新，请刷新页面"); }
     const p = readPost(article);     // 点击时再读，数字是最新的
     if (!p) return set(btn, "error", "没读到帖子，请刷新");
     set(btn, "busy");

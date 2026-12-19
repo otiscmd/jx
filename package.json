@@ -9,6 +9,7 @@
     "start": "node --use-env-proxy server/local.js",
     "test": "node --test",
     "deploy": "cd cloudflare && npx wrangler@4 deploy",
+    "store": "node cloudflare/build.js store",
     "stop": "lsof -ti tcp:4173 -sTCP:LISTEN | xargs kill"
   }
 }

@@ -6,3 +6,4 @@ node_modules/
 .dev.vars
 site/extension.zip
 site/extension.json
+store/*.zip

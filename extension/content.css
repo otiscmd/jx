@@ -6,3 +6,15 @@
 .archive-add:disabled { cursor: default; }
 .archive-add[data-state="pending"], .archive-add[data-state="duplicate"] { color: #00875a; }
 .archive-add[data-state="error"] { color: #f4212e; }
+
+/* 第一次使用时的说明 */
+.archive-ask { box-sizing: border-box; width: min(380px, 92vw); margin: auto; padding: 20px; border: 1px solid rgba(238, 242, 243, .22); border-radius: 14px; background: #1b2126; color: #eef2f3; font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+.archive-ask::backdrop { background: rgba(8, 11, 13, .6); }
+.archive-ask h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.archive-ask p { margin: 10px 0 0; color: #c3cdd3; }
+.archive-ask b { color: #fff; }
+.archive-ask a { color: #a9cdee; }
+.archive-ask form { display: flex; justify-content: flex-end; gap: 10px; margin: 18px 0 0; }
+.archive-ask button { padding: 8px 16px; border: 1px solid rgba(238, 242, 243, .4); border-radius: 18px; background: none; color: inherit; font: inherit; cursor: pointer; }
+.archive-ask button[value="yes"] { border-color: #eef2f3; background: #eef2f3; color: #1b2126; font-weight: 500; }
+.archive-ask button:focus-visible, .archive-ask a:focus-visible { outline: 2px solid #6db3f2; outline-offset: 2px; }
