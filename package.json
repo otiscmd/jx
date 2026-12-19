@@ -1,0 +1,14 @@
+{
+  "name": "archive",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.21"
+  },
+  "scripts": {
+    "start": "node --use-env-proxy server/local.js",
+    "test": "node --test",
+    "deploy": "cd cloudflare && npx wrangler@4 deploy",
+    "stop": "lsof -ti tcp:4173 -sTCP:LISTEN | xargs kill"
+  }
+}

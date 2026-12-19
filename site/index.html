@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<!-- 语言必须标为日语：标成中文时，中文浏览器会认为不需要翻译 -->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title translate="no">雁过留声 雪泥鸿爪</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="card.css">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+html:has(> body:not(.still)) { overflow: hidden; }   /* 帖子会滑出画面，别把页面撑大 */
+/* 中间略亮、四周沉下去，像看向很深的远处 */
+body { position: relative; background: #0f1317 radial-gradient(ellipse at 50% 50%, #333c44, #1b2126 45%, #0f1317 85%) fixed; overflow: hidden; touch-action: pinch-zoom; cursor: grab;
+  /* 略小于 1：让浏览器先把所有帖子合成一张画面再显示，避免几十个图层各自上屏造成闪烁 */
+  opacity: .999; }
+body.turning, body.turning * { cursor: grabbing !important; }
+body.still { cursor: auto; touch-action: auto; }
+body > .post {
+  position: absolute; left: 0; top: 0; will-change: transform;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+body > .post .sheet { box-shadow: 0 3px 12px rgba(0, 0, 0, .35); }
+/* 远处的帖子按 --fine 缩小来画，显卡负担小得多；float.js 会把它放大回应有的大小 */
+body:not(.still) > .post .sheet { position: absolute; left: 0; top: 0; width: min(586px, 88vw); transform-origin: 0 0; transform: scale(var(--fine, 1)); }
+body:not(.still) > .post .dot { left: calc(1.5px * var(--fine, 1) - 6.5px); top: calc(1.5px * var(--fine, 1) - 6.5px); scale: var(--fine, 1); }
+/* 超长的帖子限制高度，停在中央时可以滚动看完 */
+body > .post .text { max-height: max(120px, 60vh); overflow: hidden; }
+body > .post.held .text, body.still > .post .text { overflow-y: auto; overscroll-behavior: contain; }
+/* 系统设置了“减弱动态效果”时，静止排列 */
+body.still { height: auto; overflow: auto; display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 24px; padding: 100px 24px 24px; }
+body.still > .post[hidden] { display: none; }
+body.still > .post { position: relative; }
+
+/* 左上角菜单：平时只有标志，点开后向右是标语，向下是各项功能 */
+.menu { --logo: 64px; position: fixed; left: 16px; top: 16px; z-index: 5000; width: var(--logo); color: #eef2f3; font: 15px/1.4 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; pointer-events: none; cursor: auto; touch-action: auto; }
+.menu button { border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.menu > button { pointer-events: auto; }
+.logo { display: block; width: var(--logo); height: var(--logo); border-radius: 12px; background: none; filter: drop-shadow(0 3px 8px rgba(0, 0, 0, .6)); }
+.logo svg { display: block; width: 100%; height: 100%; }
+.logo .rec { animation: rec 2.4s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: .25; } }
+/* 标语的底：黑白两层，各自以不同的快慢流动 */
+.motto { position: absolute; left: calc(100% + 12px); top: 0; height: var(--logo); display: flex; align-items: center; padding: 0 24px; border-radius: 12px; overflow: hidden; isolation: isolate; background: #dfe4e6; color: #0b0f12;
+  visibility: hidden; clip-path: inset(0 100% 0 0 round 12px); transform: translateX(-14px); transition: clip-path .3s ease-out, transform .3s ease-out, visibility 0s .3s; }
+/* 标语的字是图形 motto.svg，后面的白光让它压在黑色流动上也看得清 */
+.motto img { display: block; height: calc(var(--logo) * .78); width: auto; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, .9)); }
+.motto::before, .motto::after { content: ""; position: absolute; z-index: -1; inset: -90% -45%; }
+.motto::before { background: radial-gradient(22% 26% at 16% 38%, #12181c, transparent), radial-gradient(16% 30% at 47% 68%, #2b353c, transparent), radial-gradient(24% 22% at 80% 34%, #0d1215, transparent), radial-gradient(14% 20% at 66% 78%, #3c4850, transparent); }
+.motto::after { background: radial-gradient(18% 24% at 30% 56%, #fff, transparent), radial-gradient(22% 18% at 60% 42%, #f4f6f7, transparent), radial-gradient(12% 26% at 88% 64%, #fff, transparent); }
+.menu.open .motto { visibility: visible; clip-path: inset(0 0 0 0 round 12px); transform: none; transition-delay: 0s; }
+.menu.open .motto::before { animation: ink 17s ease-in-out infinite alternate; }
+.menu.open .motto::after { animation: snow 11s ease-in-out infinite alternate; }
+@keyframes ink { 0% { transform: translate(-14%, -8%) rotate(-5deg); } 40% { transform: translate(6%, 12%) rotate(4deg) scale(1.15); } 100% { transform: translate(15%, -10%) rotate(-3deg); } }
+@keyframes snow { 0% { transform: translate(12%, 10%) rotate(6deg); } 55% { transform: translate(-5%, -12%) rotate(-4deg) scale(1.2); } 100% { transform: translate(-16%, 8%) rotate(3deg); } }
+.menu ul { list-style: none; padding: 0; }
+.menu li { display: flex; align-items: center; gap: 10px; width: max-content; margin: 10px 0 0 calc((var(--logo) - 46px) / 2);
+  visibility: hidden; opacity: 0; transform: translateY(-16px); transition: opacity .18s, transform .22s ease-out, visibility 0s .22s; }
+.menu.open li, .menu.finding li.find { visibility: visible; opacity: 1; transform: none; transition-delay: calc(var(--i) * .05s), calc(var(--i) * .05s), 0s; pointer-events: auto; }
+.menu li > button { width: 46px; height: 46px; border-radius: 50%; background: #e3e8ea; color: #1b2126; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+.menu li > button:hover { background: #fff; }
+.menu li svg { display: block; margin: auto; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.menu li > span { padding: 4px 10px; border-radius: 6px; background: rgba(15, 19, 23, .86); opacity: 0; pointer-events: none; transition: opacity .12s; }
+.menu li > button:hover + span, .menu li > button:focus-visible + span { opacity: 1; }
+@media (hover: none) { .menu li > span { opacity: 1; } }
+.menu .field { max-width: calc(100vw - var(--logo) - 40px); display: none; align-items: center; height: 46px; padding: 0 6px 0 16px; border-radius: 23px; border: 1px solid rgba(238, 242, 243, .35); background: #1b2126; box-shadow: 0 2px 10px rgba(0, 0, 0, .4); }
+.menu.finding .find .field, .menu.talking .talk .field { display: flex; }
+.menu.finding .find > span, .menu.talking .talk > span { display: none; }
+.menu .field input { flex: 0 1 260px; width: 260px; min-width: 0; border: 0; outline: 0; background: none; color: inherit; font: inherit; font-size: 16px; }
+.menu .field:focus-within { outline: 2px solid #6db3f2; }
+.menu .field input::placeholder { color: #a3b0b8; }
+.menu .field output { margin-left: 8px; color: #c3cdd3; font-size: 14px; white-space: nowrap; }
+.menu .field button { width: 34px; height: 34px; margin-left: 4px; border-radius: 50%; background: none; font-size: 20px; }
+.menu .field button:hover { background: #3c4953; }
+.menu.talking #langs { display: grid; grid-template-columns: repeat(4, auto); gap: 2px; height: auto; padding: 5px; }
+.menu .talk { align-items: flex-start; }
+.menu .talk > span { margin-top: 9px; }
+.menu #langs button { width: auto; margin: 0; padding: 0 11px; font-size: 14px; white-space: nowrap; border-radius: 17px; }
+.menu #langs button[aria-pressed=true] { background: #e3e8ea; color: #1b2126; }
+/* 选语言时说清楚：帖子不会跟着变。宽度跟着按钮走，不把面板撑宽 */
+.menu #langs p { grid-column: 1 / -1; width: 0; min-width: 100%; margin: 3px 0 0; padding: 7px 11px 6px; border-top: 1px solid rgba(238, 242, 243, .16); color: #c3cdd3; font-size: 13px; line-height: 1.5; }
+.menu #langs p span { display: block; }
+@media (max-width: 600px) { .menu #langs button { padding: 0 7px; font-size: 13px; } .menu { --logo: 52px; left: 12px; top: 12px; } .motto { padding: 0 14px; } .motto img { height: auto; width: min(258px, calc(100vw - 116px)); } }
+@media (prefers-reduced-motion: reduce) { .logo .rec, .menu .motto::before, .menu .motto::after { animation: none !important; } .menu *, .motto { transition: none !important; } }
+/* 弹框：和菜单同样的深色，只放必要的内容 */
+dialog { cursor: auto; touch-action: auto; margin: auto; width: min(380px, 92vw); max-height: 88vh; overflow: auto; border: 1px solid rgba(238, 242, 243, .22); border-radius: 14px; padding: 14px 16px 16px; background: #1b2126; color: #e3e8ea; font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; box-shadow: 0 16px 50px rgba(0, 0, 0, .55); }
+dialog::backdrop { background: rgba(8, 11, 13, .5); }
+dialog header { display: flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+dialog h2 { margin-right: auto; font-size: 15px; font-weight: 600; }
+dialog > p, dialog .msg { color: #c3cdd3; font-size: 14px; }
+dialog > p + p { margin-top: 6px; }
+dialog input, dialog textarea { display: block; width: 100%; padding: 8px 12px; border: 1px solid #6b7a84; border-radius: 8px; background: #0f1317; color: inherit; font: inherit; }
+dialog ::placeholder { color: #93a1aa; }
+dialog textarea { height: 40px; min-height: 40px; max-height: 120px; margin-top: 8px; resize: none; field-sizing: content; }
+dialog textarea:focus { height: auto; }
+dialog .line { display: flex; gap: 8px; }
+dialog .line input { flex: 1; min-width: 0; }
+dialog button, dialog .go { flex: none; border: 0; border-radius: 8px; padding: 8px 14px; background: #e3e8ea; color: #1b2126; font: inherit; text-decoration: none; white-space: nowrap; cursor: pointer; }
+dialog button:hover, dialog .go:hover { background: #fff; }
+dialog button:disabled { opacity: .5; cursor: default; }
+dialog .quiet { display: flex; align-items: center; gap: 5px; padding: 4px 8px; background: none; color: #a9cdee; font-size: 13px; }
+dialog .x { width: 30px; height: 30px; padding: 0; margin-right: -6px; background: none; color: #c3cdd3; font-size: 20px; line-height: 1; }
+dialog .quiet:hover, dialog .x:hover { background: #333f48; color: #fff; }
+dialog .msg { margin-top: 10px; }
+dialog .msg:empty { display: none; }
+dialog .msg.bad { color: #ff9d97; }
+dialog ol { margin: 8px 0 14px; padding-left: 20px; font-size: 14px; }
+dialog li + li { margin-top: 4px; }
+/* 操作提示；静止排列时不能拖动和飞近，只留双击 */
+#about dl { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; margin: 12px 0 0; padding-top: 10px; border-top: 1px solid rgba(238, 242, 243, .16); color: #a3b0b8; font-size: 13px; }
+#about dl div { display: contents; }
+#about dt { color: #dfe5e8; }
+#about dd { margin: 0; }
+body.still #about .fly { display: none; }
+#about .quiet { margin-top: 12px; padding: 5px 12px; border: 1px solid rgba(238, 242, 243, .7); color: #eef2f3; }
+:focus-visible { outline: 3px solid #6db3f2; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<!-- 网站自己的文字都标 translate="no"，浏览器翻译时只翻帖子；多语言由 i18n.js 负责 -->
+<nav class="menu" id="menu" translate="no" lang="zh-CN" data-ui data-ta="aria-label" aria-label="菜单">
+  <button class="logo" id="logo" data-ta="aria-label" aria-label="菜单" aria-expanded="false"><svg aria-hidden="true" viewBox="13 8 100 114"><g transform="translate(68 68)"><path d="M-34 -42L40 -54L34 44L-40 52Z" fill="#eef2f3"/><path transform="matrix(.74 -.12 -.06 .95 0 0)" d="M-23 10V-24H6M25 -8V26H-4" fill="none" stroke="#1b2126" stroke-width="9"/><circle cx="-34" cy="-42" r="18" fill="#1b2126"/><circle cx="-34" cy="-42" r="13" fill="none" stroke="#d93a32" stroke-width="2.5"/><circle class="rec" cx="-34" cy="-42" r="8" fill="#d93a32"/></g></svg></button>
+  <p class="motto" lang="zh-CN"><img src="motto.svg" alt="雁过留声 雪泥鸿爪" draggable="false"></p>
+  <ul>
+    <li class="find" style="--i:0"><button id="find" data-ta="aria-label" aria-label="搜索" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button><span aria-hidden="true" data-t>搜索</span>
+      <div class="field"><input id="q" data-ta="placeholder aria-label" type="text" enterkeyhint="search" placeholder="内容、用户名或链接" aria-label="搜索帖子" autocomplete="off" spellcheck="false"><output id="count"></output><button id="clear" data-ta="aria-label" aria-label="清空搜索">×</button></div></li>
+    <li style="--i:1"><button id="add" data-ta="aria-label" aria-label="添加帖子"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg></button><span aria-hidden="true" data-t>添加帖子</span></li>
+    <li style="--i:2"><button id="info" data-ta="aria-label" aria-label="说明"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500V19M12 5.500v.01"/></svg></button><span aria-hidden="true" data-t>说明</span></li>
+    <li class="talk" style="--i:3"><button id="lang" data-ta="aria-label" aria-label="语言" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" style="stroke-width:1.700"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></button><span aria-hidden="true" data-t>语言</span>
+      <div class="field" id="langs"><button value="zh" lang="zh-CN">中文</button><button value="en" lang="en">English</button><button value="ko" lang="ko">한국어</button><button value="ja" lang="ja">日本語</button><button value="fr" lang="fr">Français</button><button value="de" lang="de">Deutsch</button><button value="ru" lang="ru">Русский</button><button value="es" lang="es">Español</button><p><span data-t>这里只切换网站文字，帖子保持原文</span> <span data-t>帖子请用浏览器自带翻译或网页翻译工具</span></p></div></li>
+  </ul>
+</nav>
+<dialog id="about" translate="no" data-ui aria-labelledby="aboutTitle">
+  <header><h2 id="aboutTitle" data-t>说明</h2><button type="button" class="x" data-ta="aria-label" aria-label="关闭">×</button></header>
+  <p data-t>这里存档的，是部分日本用户在 X.COM 平台上否认、淡化或美化日本侵略历史的帖子，例如否认南京大屠杀，或把侵略说成“解放亚洲”。</p>
+  <p data-t>本站只记录，收录不代表认同，也请勿骚扰发帖的人。</p>
+  <dl>
+    <div class="fly"><dt data-t>拖动</dt><dd data-t>转动空间</dd></div>
+    <div class="fly"><dt data-t>单击</dt><dd data-t>帖子飞到眼前</dd></div>
+    <div><dt data-t>双击</dt><dd data-t>打开 X 原帖（原帖删除后失效）</dd></div>
+    <div><dt data-t>翻译</dt><dd data-t>帖子请用浏览器自带翻译或网页翻译工具</dd></div>
+  </dl>
+  <button class="quiet" id="remove" data-t>申请移除</button>
+</dialog>
+<dialog id="box" translate="no" data-ui aria-labelledby="boxTitle">
+  <header><h2 id="boxTitle" data-t>申请移除</h2><button type="button" class="x" data-ta="aria-label" aria-label="关闭">×</button></header>
+  <form id="form">
+    <div class="line"><input id="url" type="url" autofocus required data-ta="placeholder aria-label" placeholder="粘贴 X 帖子链接" aria-label="粘贴 X 帖子链接" autocomplete="off"><button id="go" data-t>提交</button></div>
+    <textarea id="reason" rows="1" maxlength="1000" required data-ta="placeholder aria-label" placeholder="移除理由" aria-label="移除理由"></textarea>
+    <p class="msg" id="msg" role="status"></p>
+  </form>
+</dialog>
+<dialog id="plug" translate="no" data-ui aria-labelledby="plugTitle">
+  <header><h2 id="plugTitle" data-t>添加帖子</h2><button type="button" class="x" data-ta="aria-label" aria-label="关闭">×</button></header>
+  <p data-t>在电脑版 Chrome 安装插件，就能在 X 上一键收录。审核通过后会显示在这里。</p>
+  <ol><li data-t>下载并解压</li><li data-t>在 Chrome 打开 chrome://extensions，开启“开发者模式”</li><li data-t>点“加载已解压的扩展程序”，选择解压出的文件夹</li><li data-t>刷新 X，点帖子下方的“收录”</li></ol>
+  <a class="go" href="/extension.zip" download="archive-extension.zip" data-t>下载插件</a>
+</dialog>
+<script src="i18n.js"></script>
+<script src="card.js"></script>
+<script src="float.js"></script>
+<script src="submit.js"></script>
+<script src="menu.js"></script>
+</body>
+</html>

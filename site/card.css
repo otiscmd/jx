@@ -1,0 +1,30 @@
+/* 帖子卡片，首页、投稿预览和审核页共用 */
+.post, .post * { box-sizing: border-box; margin: 0; }
+.post {
+  position: relative; width: min(586px, 88vw); color: #0f1419;
+  font: 17px/24px -apple-system, "PingFang SC", "Hiragino Sans", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+}
+.sheet { padding: 5px 11px 12px; background: #fff; }
+.sheet img { pointer-events: none; }
+/* 点击过的标记 */
+.dot { position: absolute; left: -5px; top: -5px; width: 13px; height: 13px; border-radius: 50%; background: #f4212e; box-shadow: 0 0 10px 2px rgba(244, 33, 46, .75); transform: scale(0); transition: transform .3s ease-out; }
+.seen .dot { transform: none; }
+.post svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+.who { display: flex; align-items: flex-start; gap: 8px; }
+.face { width: 40px; height: 40px; border-radius: 50%; background: #cfd9de; flex: none; }
+.id { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; }
+.name { font-weight: 700; }
+.name, .handle { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.handle, .tools, .time, .stats { color: #536471; }
+.tools { display: flex; gap: 10px; }
+.tools svg { width: 19px; height: 19px; }
+.trans { display: flex; align-items: center; gap: 5px; margin-top: 14px; font-size: 13px; line-height: 18px; color: #536471; }
+.trans b { font-weight: 400; color: #1d9bf0; }
+.trans svg { width: 16px; height: 16px; }
+.text { margin-top: 2px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.time { margin-top: 16px; font-size: 15px; line-height: 20px; }
+.time i { font-style: normal; }
+.time b { color: #0f1419; }
+.stats { display: flex; justify-content: space-between; margin-top: 16px; padding: 13px 4px 0; border-top: 1px solid #eff3f4; font-size: 13px; line-height: 20px; }
+.stats span { display: flex; align-items: center; gap: 5px; }
+.stats svg { width: 21px; height: 21px; }

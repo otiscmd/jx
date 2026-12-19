@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "收录到存档",
+  "version": "0.5.2",
+  "icons": { "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "description": "在 X 的帖子下方加一个“收录”按钮，点一下即可投稿到存档网站。",
+  "content_scripts": [
+    { "matches": ["https://x.com/*", "https://twitter.com/*"], "js": ["read.js", "content.js"], "css": ["content.css"] }
+  ],
+  "action": { "default_popup": "popup.html" },
+  "background": { "service_worker": "background.js" },
+  "host_permissions": ["http://localhost:4173/*"]
+}

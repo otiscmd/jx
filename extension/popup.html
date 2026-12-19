@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<!-- 点浏览器右上角插件图标时弹出的小窗口 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>收录到存档</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+body { width: 320px; overflow: hidden; background: #0f1317 radial-gradient(ellipse 90% 70% at 50% 42%, #3a444c, #1b2126 60%, #0f1317); color: #eef2f3; font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible { outline: 2px solid #eef2f3; outline-offset: 2px; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.motto { display: block; width: 232px; margin: 22px auto 0; filter: invert(1) brightness(1.1); }
+
+/* 和网站里一样飘着的帖子，“收录”的位置和 X 页面上相同 */
+.scene { position: relative; height: 168px; perspective: 700px; }
+.post { position: absolute; left: 36px; top: 26px; width: 244px; padding: 14px 14px 11px; background: #fff; color: #7a8790; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); transform: rotateX(9deg) rotateY(-15deg) rotateZ(-3deg); animation: arrive .7s cubic-bezier(.2, .8, .2, 1); }
+.far { left: 84px; top: 34px; opacity: .14; box-shadow: none; transform: translateZ(-160px) rotateY(24deg) rotateZ(9deg); animation: none; }
+.who { display: flex; align-items: center; gap: 8px; }
+.who i { width: 26px; height: 26px; border-radius: 50%; background: #1b2126; }
+u { display: block; height: 6px; background: #d5dbdf; }
+.who u { width: 74px; background: #1b2126; }
+.post > u { margin-top: 10px; }
+.post > u + u { margin-top: 7px; width: 68%; }
+.bar { display: flex; align-items: center; justify-content: space-between; margin-top: 13px; }
+.bar svg { width: 15px; height: 15px; }
+.bar b { position: relative; padding: 2px 13px; border-radius: 13px; background: #0f1317; color: #fff; font-size: 13px; line-height: 20px; font-weight: 500; }
+/* 标志里的录像红点 */
+.bar b::after { content: ""; position: absolute; right: -3px; top: -3px; width: 10px; height: 10px; border-radius: 50%; background: #d93a32; box-shadow: 0 0 0 2px #fff; animation: rec 2.4s ease-in-out infinite; }
+
+.say { text-align: center; }
+.new { display: block; width: fit-content; margin: 8px auto 0; padding: 3px 14px; border: 1px solid rgba(238, 242, 243, .4); border-radius: 14px; font-size: 13px; }
+.new[hidden] { display: none; }
+.new:hover { background: #eef2f3; color: #1b2126; }
+.foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; margin-top: 18px; padding: 10px 12px; border-top: 1px solid rgba(238, 242, 243, .14); }
+.ver { color: #a3afb7; font-size: 12px; }
+.links { display: flex; justify-content: flex-end; gap: 4px; }
+.open { justify-self: start; margin-left: 8px; padding: 4px 0; font-weight: 500; border-bottom: 1px solid transparent; }
+.open:hover { border-color: currentColor; }
+.icon { padding: 8px; border-radius: 50%; color: #a3afb7; }
+.icon:hover { color: #fff; background: rgba(238, 242, 243, .12); }
+.icon svg { width: 17px; height: 17px; fill: currentColor; stroke: none; }
+@keyframes arrive { from { opacity: 0; transform: translateZ(-260px) rotateX(-14deg) rotateY(38deg) rotateZ(6deg); } }
+@keyframes rec { 50% { opacity: .35; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<img class="motto" src="motto.svg" alt="雁过留声 雪泥鸿爪">
+<div class="scene" aria-hidden="true">
+  <div class="post far"><div class="who"><i></i><u></u></div><u></u><u></u><div class="bar"></div></div>
+  <div class="post">
+    <div class="who"><i></i><u></u></div><u></u><u></u>
+    <div class="bar">
+      <svg viewBox="0 0 24 24"><path d="M10 4h4a7.500 7.500 0 0 1 1.500 14.800L10 21.500V19a7.500 7.500 0 0 1 0-15z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M2 9l4-4 4 4M6 5v12.500h7M22 15l-4 4-4-4M18 19V6.500h-7"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M12 20.500S3 15.500 3 9.300C3 6.300 5.200 4.500 7.600 4.500c1.900 0 3.500 1.100 4.400 2.800.9-1.700 2.500-2.800 4.400-2.800C18.800 4.500 21 6.300 21 9.300c0 6.200-9 11.200-9 11.200z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M5.500 3.500h13v17.500L12 16.300 5.500 21z"/></svg>
+      <b>收录</b>
+    </div>
+  </div>
+</div>
+<p class="say">在 X 的帖子下方，点“收录”</p>
+<a class="new" target="_blank" rel="noopener" hidden>有新版本，去下载</a>
+<div class="foot">
+  <a class="open" href="http://localhost:4173/" target="_blank" rel="noopener">打开网站</a>
+  <span class="ver"></span>
+  <div class="links">
+  <a class="icon" href="https://github.com/otiscmd" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub"><svg viewBox="0 0 16 16"><path d="M8 0C3.580 0 0 3.580 0 8c0 3.540 2.290 6.530 5.470 7.590.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.490-2.010.37-2.530-.49-2.690-.94-.09-.23-.48-.94-.82-1.130-.28-.15-.68-.52-.01-.53.63-.01 1.080.58 1.230.82.72 1.210 1.870.87 2.330.66.07-.52.28-.87.51-1.070-1.780-.2-3.640-.89-3.640-3.950 0-.87.31-1.590.82-2.150-.08-.2-.36-1.020.08-2.120 0 0 .67-.21 2.200.82.64-.18 1.320-.27 2-.27.68 0 1.360.09 2 .27 1.530-1.040 2.200-.82 2.200-.82.44 1.100.16 1.920.08 2.120.51.56.82 1.270.82 2.150 0 3.070-1.870 3.750-3.650 3.950.29.25.54.73.54 1.480 0 1.070-.01 1.930-.01 2.200 0 .21.15.46.55.38A8.010 8.010 0 0 0 16 8c0-4.420-3.580-8-8-8z"/></svg></a>
+  <a class="icon" href="https://x.com/otis_cmd" target="_blank" rel="noopener" title="X" aria-label="X"><svg viewBox="0 0 24 24"><path d="M18.244 2.250h3.308l-7.227 8.260 8.502 11.240H16.170l-5.214-6.817L4.990 21.750H1.680l7.730-8.835L1.254 2.250H8.080l4.713 6.231zm-1.161 17.520h1.833L7.084 4.126H5.117z"/></svg></a>
+  </div>
+</div>
+<script src="popup.js"></script>
+</body>
+</html>
