@@ -54,6 +54,12 @@ npm start
 - `store/` Chrome 商店的文字和图片，`npm run store` 打包上传用的插件
 - `private/` 本机的数据库和管理密钥，第一次启动时自动生成，不进 git。**不要公开**
 
+## 许可证
+
+代码使用 [MIT 许可证](LICENSE)，可以自由使用、修改和再发布，保留署名即可。
+
+许可证只针对代码。网站上收录的帖子，版权属于各自的发帖人，不在许可范围内。
+
 ## 致谢
 
 标语的草书字形取自开源字体“刘建毛草”（Liu Jian Mao Cao，SIL Open Font License 1.1）。
