@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { handle } from "./app.js";
+import { handle, forget } from "./app.js";
 import { openDb } from "./db.js";
 import { zipFolder } from "./zip.js";
 import { onlineZip } from "../cloudflare/build.js";
@@ -12,6 +12,7 @@ const ID = "1234567890123456789", URL1 = "https://x.com/a/status/" + ID;
 const oembed = (html, name = "A") => ({ html: `<blockquote><p lang="ja">${html}</p></blockquote>`, author_url: "https://x.com/a", author_name: name });
 const link = u => `<a href="https://${u}">${/^pic/.test(u) ? "" : "https://"}${u}</a>`;
 function setup(html = "本文") {
+  forget();   // 每次测试换了新数据库，内存里的列表也要清掉
   const env = { DB: openDb(":memory:"), ADMIN_KEY: "k", IP: "1", html,
     fetchPost: async (id, avatar) => ({ ...fromOembed(id, oembed(env.html)), created_at: timeOf(id), ...(avatar && { avatar: btoa("x"), avatar_type: "image/png" }) }) };
   const call = async (path, data, headers = {}) => {
@@ -155,7 +156,7 @@ test("官方接口失败会重试；头像只从 X 的图片网站取", async t 
 test("网页会看到的服务器提示都有译文", async () => {
   const read = f => readFile(new URL(f, import.meta.url), "utf8");
   const [words, ...code] = await Promise.all(["../site/i18n.js", "./app.js", "./x.js"].map(read));
-  const skip = ["管理密钥不对", "找不到这条帖子", "插件是旧版，请下载新版", "没读到正文，没有收录，请稍后再试", "没读到全文，没有收录，请点进原帖再试", "正文和原文对不上，请关掉翻译再试",
+  const skip = ["管理密钥不对", "密钥输错太多次，请 10 分钟后再试", "找不到这条帖子", "插件是旧版，请下载新版", "没读到正文，没有收录，请稍后再试", "没读到全文，没有收录，请点进原帖再试", "正文和原文对不上，请关掉翻译再试",
     "找不到这条帖子，可能已删除，或账号不公开", "暂时连不上 X，请稍后再试", "这条帖子没有文字，无法收录"];   // 只有审核页或插件会看到
   for (const [, zh] of code.join("\n").matchAll(/UserError\("([^"]+)"/g)) {
     if (!skip.includes(zh)) assert.ok(words.includes(`["${zh}",`), "缺译文：" + zh);
@@ -179,4 +180,36 @@ test("插件压缩包能解开，且不含测试文件", async () => {
   assert.equal(store.toString("latin1", 30, 30 + store.readUInt16LE(26)), "background.js");
   assert.ok(!store.includes("archive-extension/"));
   assert.ok(out.includes('SITE = "https://a.example"') && out.includes('"https://a.example/*"'));
+});
+
+test("首页列表缓存 1 分钟，审核后立刻更新", async t => {
+  const { env, call, send, act } = setup();
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  await send({});
+  await act("approved");
+  assert.equal((await call("posts")).posts[0].text, "本文");
+  env.DB.prepare("UPDATE posts SET text = '改过'").run();
+  assert.equal((await call("posts")).posts[0].text, "本文", "1 分钟内不再读数据库");
+  now += 61_000;
+  assert.equal((await call("posts")).posts[0].text, "改过", "过了 1 分钟重新读");
+  await act("rejected");
+  assert.equal((await call("posts")).posts.length, 0, "审核改动后马上生效");
+});
+
+test("管理密钥输错 10 次，停 10 分钟", async t => {
+  const { env, call, auth } = setup();
+  let now = Date.now();
+  t.mock.method(Date, "now", () => now);
+  const bad = { authorization: "Bearer x" }, get = h => call("admin/posts", undefined, h);
+  for (let i = 0; i < 3; i++) assert.equal((await get(auth)).status, 200, "输对不计数");
+  for (let i = 0; i < 10; i++) assert.equal((await get(bad)).status, 401);
+  assert.equal((await get(bad)).status, 429);
+  assert.equal((await get(auth)).status, 429, "停用期间输对也不放行");
+  env.IP = "2";
+  assert.equal((await get(auth)).status, 200, "别人不受影响");
+  assert.equal((await call("submit", { url: URL1, via: "extension", text: "本文" })).result, "pending", "投稿另算");
+  env.IP = "1";
+  now += 10 * 60_000 + 1;
+  assert.equal((await get(auth)).status, 200, "10 分钟后恢复");
 });

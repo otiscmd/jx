@@ -7,6 +7,13 @@ const json = (data, status = 200) => new Response(JSON.stringify(data), {
   status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }
 });
 const WINDOW = 10 * 60_000, LIMIT = 30;   // 每人 10 分钟最多 30 次
+const WRONG = 10;                          // 管理密钥每人 10 分钟最多输错 10 次
+
+// 首页的帖子列表在内存里记 1 分钟，有人反复刷新也不会每次都读数据库，免费额度不会被刷光。
+// Cloudflare 会同时运行好几份程序，各记各的；审核改动后，其他几份最多 1 分钟后跟上
+const FRESH = 60_000;
+let list = null;
+export const forget = () => { list = null; };
 
 const view = r => ({
   id: r.id, url: `https://x.com/${r.handle}/status/${r.id}`, name: r.name, handle: "@" + r.handle, text: r.text,
@@ -21,13 +28,18 @@ async function digest(s) {
   return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("");
 }
 
-async function limit(env) {
-  const now = Date.now();
-  const who = (await digest(env.ADMIN_KEY + "|" + env.IP)).slice(0, 24);   // 不保存 IP 原文
-  await env.DB.prepare("DELETE FROM hits WHERE at < ?").bind(now - WINDOW).run();
+// 用 IP 算出编码来计数，不保存 IP 原文。kind 区分投稿和输错密钥，两边分开计数
+async function count(env, kind = "") {
+  const who = (await digest(env.ADMIN_KEY + "|" + kind + env.IP)).slice(0, 24);
+  await env.DB.prepare("DELETE FROM hits WHERE at < ?").bind(Date.now() - WINDOW).run();
   const { n } = await env.DB.prepare("SELECT COUNT(*) AS n FROM hits WHERE who = ?").bind(who).first();
+  return { n, add: () => env.DB.prepare("INSERT INTO hits (who, at) VALUES (?, ?)").bind(who, Date.now()).run() };
+}
+
+async function limit(env) {
+  const { n, add } = await count(env);
   if (n >= LIMIT) throw new UserError("提交太频繁了，请过几分钟再试", 429);
-  await env.DB.prepare("INSERT INTO hits (who, at) VALUES (?, ?)").bind(who, now).run();
+  await add();
 }
 
 async function body(req) {
@@ -83,7 +95,11 @@ async function report(req, env) {
 
 async function admin(req, env, path) {
   const key = req.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
-  if (!env.ADMIN_KEY || await digest(key) !== await digest(env.ADMIN_KEY)) throw new UserError("管理密钥不对", 401);
+  if (!env.ADMIN_KEY) throw new UserError("管理密钥不对", 401);
+  // 输错太多次，先停 10 分钟，这期间输对也不放行，免得被一直试下去
+  const { n, add } = await count(env, "admin|");
+  if (n >= WRONG) throw new UserError("密钥输错太多次，请 10 分钟后再试", 429);
+  if (await digest(key) !== await digest(env.ADMIN_KEY)) { await add(); throw new UserError("管理密钥不对", 401); }
 
   if (req.method === "GET" && path === "posts") {
     const q = new URL(req.url).searchParams, link = q.get("url");   // 有 url 就按链接找，不分状态
@@ -109,6 +125,7 @@ async function admin(req, env, path) {
       const r = await env.DB.prepare("UPDATE posts SET status = ? WHERE id = ?").bind(action, m[2]).run();
       if (!r.meta.changes) throw new UserError("找不到这条帖子", 404);
       if (action === "rejected") await env.DB.prepare("DELETE FROM reports WHERE post_id = ?").bind(m[2]).run();
+      forget();
       return json({ result: action });
     }
     if (m[1] === "reports" && action === "dismiss") {
@@ -123,8 +140,11 @@ export async function handle(req, env) {
   const path = new URL(req.url).pathname.replace(/^\/api\//, "");
   try {
     if (req.method === "GET" && path === "posts") {
-      const { results } = await env.DB.prepare(`SELECT ${COLUMNS} FROM posts WHERE status = 'approved' ORDER BY recorded_at DESC LIMIT 2000`).all();
-      return json({ posts: results.map(view) });
+      if (!list || Date.now() - list.at > FRESH) {
+        const { results } = await env.DB.prepare(`SELECT ${COLUMNS} FROM posts WHERE status = 'approved' ORDER BY recorded_at DESC LIMIT 2000`).all();
+        list = { at: Date.now(), body: JSON.stringify({ posts: results.map(view) }) };
+      }
+      return new Response(list.body, { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
     }
     if (req.method === "GET" && path === "avatars") {
       // 首页一次取几十个头像，省下请求次数。只给已上墙的
