@@ -42,17 +42,27 @@ body.still > .post { position: relative; }
 .logo svg { display: block; width: 100%; height: 100%; }
 .logo .rec { animation: rec 2.4s ease-in-out infinite; }
 @keyframes rec { 50% { opacity: .25; } }
-/* 标语的底：黑白两层，各自以不同的快慢流动 */
-.motto { position: absolute; left: calc(100% + 12px); top: 0; height: var(--logo); display: flex; align-items: center; padding: 0 24px; border-radius: 12px; overflow: hidden; isolation: isolate; background: #dfe4e6; color: #0b0f12;
+/* 标语框：正面是标语，点一下翻到背面看统计。每一面自己转，展开时留出翻面要用的边 */
+.menu .motto { position: absolute; left: calc(100% + 12px); top: 0; height: var(--logo); background: none; perspective: 700px;
   visibility: hidden; clip-path: inset(0 100% 0 0 round 12px); transform: translateX(-14px); transition: clip-path .3s ease-out, transform .3s ease-out, visibility 0s .3s; }
+.motto > span { display: flex; align-items: center; height: 100%; padding: 0 24px; border-radius: 12px; overflow: hidden; backface-visibility: hidden; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
+/* 标语的底：黑白两层，各自以不同的快慢流动 */
+.motto .front { position: relative; isolation: isolate; background: #dfe4e6; color: #0b0f12; }
+.motto .back { position: absolute; inset: 0; justify-content: space-evenly; background: #1b2126; box-shadow: inset 0 0 0 1px rgba(238, 242, 243, .22); transform: rotateX(-180deg); }
+.motto.flipped .front { transform: rotateX(180deg); }
+.motto.flipped .back { transform: none; }
+@media (hover: hover) { .motto:enabled:not(.flipped):hover .front { transform: rotateX(14deg); } }
+.back > span { text-align: center; white-space: nowrap; color: #a3b0b8; font-size: 12px; line-height: 1.35; }
+.back b { display: block; color: #eef2f3; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* 标语的字是图形 motto.svg，后面的白光让它压在黑色流动上也看得清 */
 .motto img { display: block; height: calc(var(--logo) * .78); width: auto; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, .9)); }
-.motto::before, .motto::after { content: ""; position: absolute; z-index: -1; inset: -90% -45%; }
-.motto::before { background: radial-gradient(22% 26% at 16% 38%, #12181c, transparent), radial-gradient(16% 30% at 47% 68%, #2b353c, transparent), radial-gradient(24% 22% at 80% 34%, #0d1215, transparent), radial-gradient(14% 20% at 66% 78%, #3c4850, transparent); }
-.motto::after { background: radial-gradient(18% 24% at 30% 56%, #fff, transparent), radial-gradient(22% 18% at 60% 42%, #f4f6f7, transparent), radial-gradient(12% 26% at 88% 64%, #fff, transparent); }
-.menu.open .motto { visibility: visible; clip-path: inset(0 0 0 0 round 12px); transform: none; transition-delay: 0s; }
-.menu.open .motto::before { animation: ink 17s ease-in-out infinite alternate; }
-.menu.open .motto::after { animation: snow 11s ease-in-out infinite alternate; }
+.front::before, .front::after { content: ""; position: absolute; z-index: -1; inset: -90% -45%; }
+.front::before { background: radial-gradient(22% 26% at 16% 38%, #12181c, transparent), radial-gradient(16% 30% at 47% 68%, #2b353c, transparent), radial-gradient(24% 22% at 80% 34%, #0d1215, transparent), radial-gradient(14% 20% at 66% 78%, #3c4850, transparent); }
+.front::after { background: radial-gradient(18% 24% at 30% 56%, #fff, transparent), radial-gradient(22% 18% at 60% 42%, #f4f6f7, transparent), radial-gradient(12% 26% at 88% 64%, #fff, transparent); }
+.menu.open .motto { visibility: visible; clip-path: inset(-12px -24px round 12px); transform: none; transition-delay: 0s; }
+.menu.open .motto:enabled { pointer-events: auto; }
+.menu.open .front::before { animation: ink 17s ease-in-out infinite alternate; }
+.menu.open .front::after { animation: snow 11s ease-in-out infinite alternate; }
 @keyframes ink { 0% { transform: translate(-14%, -8%) rotate(-5deg); } 40% { transform: translate(6%, 12%) rotate(4deg) scale(1.15); } 100% { transform: translate(15%, -10%) rotate(-3deg); } }
 @keyframes snow { 0% { transform: translate(12%, 10%) rotate(6deg); } 55% { transform: translate(-5%, -12%) rotate(-4deg) scale(1.2); } 100% { transform: translate(-16%, 8%) rotate(3deg); } }
 .menu ul { list-style: none; padding: 0; }
@@ -82,8 +92,8 @@ body.still > .post { position: relative; }
 /* 选语言时说清楚：帖子不会跟着变。宽度跟着按钮走，不把面板撑宽 */
 .menu #langs p { grid-column: 1 / -1; width: 0; min-width: 100%; margin: 3px 0 0; padding: 7px 11px 6px; border-top: 1px solid rgba(238, 242, 243, .16); color: #c3cdd3; font-size: 13px; line-height: 1.5; }
 .menu #langs p span { display: block; }
-@media (max-width: 600px) { .menu #langs button { padding: 0 7px; font-size: 13px; } .menu { --logo: 52px; left: 12px; top: 12px; } .motto { padding: 0 14px; } .motto img { height: auto; width: min(258px, calc(100vw - 116px)); } }
-@media (prefers-reduced-motion: reduce) { .logo .rec, .menu .motto::before, .menu .motto::after { animation: none !important; } .menu *, .motto { transition: none !important; } }
+@media (max-width: 600px) { .menu #langs button { padding: 0 7px; font-size: 13px; } .menu { --logo: 52px; left: 12px; top: 12px; } .motto > span { padding: 0 14px; } .motto .back { padding: 0 6px; } .back > span { font-size: 11px; } .back b { font-size: 16px; } .motto img { height: auto; width: min(258px, calc(100vw - 116px)); } }
+@media (prefers-reduced-motion: reduce) { .logo .rec, .menu .front::before, .menu .front::after { animation: none !important; } .menu *, .motto { transition: none !important; } }
 /* 弹框：和菜单同样的深色，只放必要的内容 */
 dialog { cursor: auto; touch-action: auto; margin: auto; width: min(380px, 92vw); max-height: 88vh; overflow: auto; border: 1px solid rgba(238, 242, 243, .22); border-radius: 14px; padding: 14px 16px 16px; background: #1b2126; color: #e3e8ea; font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; box-shadow: 0 16px 50px rgba(0, 0, 0, .55); }
 dialog::backdrop { background: rgba(8, 11, 13, .5); }
@@ -127,7 +137,11 @@ body.still #about .fly { display: none; }
 <!-- 网站自己的文字都标 translate="no"，浏览器翻译时只翻帖子；多语言由 i18n.js 负责 -->
 <nav class="menu" id="menu" translate="no" lang="zh-CN" data-ui data-ta="aria-label" aria-label="菜单">
   <button class="logo" id="logo" data-ta="aria-label" aria-label="菜单" aria-expanded="false"><svg aria-hidden="true" viewBox="13 8 100 114"><g transform="translate(68 68)"><path d="M-34 -42L40 -54L34 44L-40 52Z" fill="#eef2f3"/><path transform="matrix(.74 -.12 -.06 .95 0 0)" d="M-23 10V-24H6M25 -8V26H-4" fill="none" stroke="#1b2126" stroke-width="9"/><circle cx="-34" cy="-42" r="18" fill="#1b2126"/><circle cx="-34" cy="-42" r="13" fill="none" stroke="#d93a32" stroke-width="2.5"/><circle class="rec" cx="-34" cy="-42" r="8" fill="#d93a32"/></g></svg></button>
-  <p class="motto" lang="zh-CN"><img src="motto.svg" alt="雁过留声 雪泥鸿爪" draggable="false"></p>
+  <!-- 读到帖子后才能点，见 float.js -->
+  <button class="motto" id="motto" disabled>
+    <span class="front"><img src="motto.svg" lang="zh-CN" alt="雁过留声 雪泥鸿爪" draggable="false"></span>
+    <span class="back" aria-hidden="true"><span><b id="total"></b><span data-t>收录帖子</span></span><span><b id="people"></b><span data-t>涉及账号</span></span><span><b id="latest"></b><span data-t>最近收录</span></span></span>
+  </button>
   <ul>
     <li class="find" style="--i:0"><button id="find" data-ta="aria-label" aria-label="搜索" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/></svg></button><span aria-hidden="true" data-t>搜索</span>
       <div class="field"><input id="q" data-ta="placeholder aria-label" type="text" enterkeyhint="search" placeholder="内容、用户名或链接" aria-label="搜索帖子" autocomplete="off" spellcheck="false"><output id="count"></output><button id="clear" data-ta="aria-label" aria-label="清空搜索">×</button></div></li>

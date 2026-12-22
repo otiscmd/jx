@@ -15,7 +15,15 @@
   function toggle(open) {
     menu.classList.toggle("open", open);
     $("logo").setAttribute("aria-expanded", open);
+    if (!open) flip(false);
     rest();
+  }
+  // 标语框翻面：背面是统计
+  function flip(on) {
+    $("motto").classList.toggle("flipped", on);
+    const [front, back] = $("motto").children;
+    front.ariaHidden = on;
+    back.ariaHidden = !on;
   }
   function search() {
     const text = q.value.trim(), n = window.searchPosts?.(text);
@@ -23,6 +31,7 @@
   }
 
   $("logo").addEventListener("click", () => toggle(!menu.classList.contains("open")));
+  $("motto").addEventListener("click", () => flip(!$("motto").classList.contains("flipped")));
   $("find").addEventListener("click", () => {
     if (menu.classList.contains("finding") && !q.value.trim()) return show(null);
     show("find");

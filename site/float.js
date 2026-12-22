@@ -2,6 +2,16 @@
   let POSTS = [];
   try { POSTS = (await (await fetch("/api/posts")).json()).posts ?? []; } catch (e) { console.error("读取帖子失败", e); }
 
+  // 标语背面的统计。服务器最多给 2000 条，超过后要改由服务器来数
+  if (POSTS.length) {
+    const set = (id, x) => { document.getElementById(id).textContent = x; };
+    const d = new Date(Math.max(...POSTS.map(p => new Date(p.recordedAt))));
+    set("total", POSTS.length);
+    set("people", new Set(POSTS.map(p => p.handle.toLowerCase())).size);
+    set("latest", [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"));
+    document.getElementById("motto").disabled = false;
+  }
+
   const rand = (a, b) => a + Math.random() * (b - a);
   // 头像每 50 个一批，用到时才取。从最早收录的开始分批，来了新帖子，旧的几批不变，浏览器存着的还能用
   const BATCH = 50, batches = [];
