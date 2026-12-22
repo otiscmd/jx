@@ -48,12 +48,12 @@ body.still > .post { position: relative; }
 .motto > span { display: flex; align-items: center; height: 100%; padding: 0 24px; border-radius: 12px; overflow: hidden; backface-visibility: hidden; transition: transform .5s cubic-bezier(.4, 0, .2, 1); }
 /* 标语的底：黑白两层，各自以不同的快慢流动 */
 .motto .front { position: relative; isolation: isolate; background: #dfe4e6; color: #0b0f12; }
-.motto .back { position: absolute; inset: 0; justify-content: space-evenly; background: #1b2126; box-shadow: inset 0 0 0 1px rgba(238, 242, 243, .22); transform: rotateX(-180deg); }
+.motto .back { position: absolute; inset: 0; justify-content: space-evenly; background: linear-gradient(rgba(77, 91, 102, .78), rgba(63, 76, 86, .78)); box-shadow: inset 0 0 0 1px rgba(238, 242, 243, .3); transform: rotateX(-180deg); }
 .motto.flipped .front { transform: rotateX(180deg); }
 .motto.flipped .back { transform: none; }
 @media (hover: hover) { .motto:enabled:not(.flipped):hover .front { transform: rotateX(14deg); } }
-.back > span { text-align: center; white-space: nowrap; color: #a3b0b8; font-size: 12px; line-height: 1.35; }
-.back b { display: block; color: #eef2f3; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.back > span { text-align: center; white-space: nowrap; color: #eef2f3; font-size: 12px; line-height: 1.35; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); }
+.back b { display: block; color: #fff; font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
 /* 标语的字是图形 motto.svg，后面的白光让它压在黑色流动上也看得清 */
 .motto img { display: block; height: calc(var(--logo) * .78); width: auto; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px rgba(255, 255, 255, .9)); }
 .front::before, .front::after { content: ""; position: absolute; z-index: -1; inset: -90% -45%; }
