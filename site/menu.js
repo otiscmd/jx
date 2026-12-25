@@ -43,13 +43,23 @@
     show("find");
     q.focus();
   });
-  // 统计看板的代码点了才下载
+  // 统计看板：页面加载完后，在后台同时取好这几个文件，点了才运行；不然第一次点要等它们一个接一个下载
+  function fetchBoard() {
+    for (const file of ["stats.js", "count.js", "stats.css"]) {
+      const css = file.endsWith(".css");
+      document.head.append(Object.assign(document.createElement("link"),
+        { rel: css ? "preload" : "modulepreload", as: css ? "style" : "script", fetchPriority: "low", href: file }));
+    }
+  }
+  if (document.readyState === "complete") fetchBoard(); else addEventListener("load", fetchBoard, { once: true });
   let loading = false;
   $("sum").addEventListener("click", async () => {
     if (loading) return;
     loading = true;
+    $("sum").ariaBusy = true;   // 还没下载完就点了：图标闪动，表示正在打开
     try { const { flip } = await import("./stats.js"); toggle(false); flip(); } catch (e) { console.error("打不开统计", e); }
     loading = false;
+    $("sum").ariaBusy = false;
   });
   $("unpick").addEventListener("click", () => { window.scene.filter(null); $("logo").focus(); });
   for (const id of ["add", "info"]) $(id).addEventListener("click", () => show(null));

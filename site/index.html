@@ -71,6 +71,8 @@ body.still > .post { position: relative; }
 .menu.open li, .menu.finding li.find, .menu.filtering li.sum, .menu.counting li.sum { visibility: visible; opacity: 1; transform: none; transition-delay: calc(var(--i) * .05s), calc(var(--i) * .05s), 0s; pointer-events: auto; }
 .menu li > button { width: 46px; height: 46px; border-radius: 50%; background: #fff; color: #1d2e3a; box-shadow: 0 0 0 1px rgba(40, 60, 75, .12), 0 2px 10px rgba(40, 60, 75, .28); }
 .menu li > button:hover { background: #e6edf1; }
+#sum[aria-busy="true"] svg { animation: wait .5s ease-in-out infinite alternate; }
+@keyframes wait { to { opacity: .2; } }
 .menu li > button:disabled { opacity: .5; cursor: default; }
 .menu .sum output { margin-left: 0; }
 .menu li svg { display: block; margin: auto; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
