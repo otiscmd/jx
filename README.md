@@ -15,12 +15,10 @@
 
 需要电脑版 Chrome。
 
-1. 下载[插件](https://jx.otiscmd.workers.dev/extension.zip)并解压
-2. 打开 `chrome://extensions`，开启右上角的“开发者模式”
-3. 点“加载已解压的扩展程序”，选择解压出的文件夹
-4. 刷新 X，点帖子下方的“收录”
+1. 打开 [Chrome 应用商店](https://chromewebstore.google.com/detail/nabcfkogdekegmcpigfiilolkjjlbafl)，点“添加至 Chrome”
+2. 刷新 X，点帖子下方的“收录”
 
-更新时，用新文件覆盖原来的文件夹，在 `chrome://extensions` 点插件的刷新图标，再刷新 X。
+以后有新版本，Chrome 会自动更新。以前用压缩包装过的，先在 `chrome://extensions` 移除旧的，否则帖子下面会有两个“收录”按钮。
 
 **不要直接加载这个仓库里的 `extension` 文件夹**，它连接的是本地网站（`localhost:4173`），只在开发时用。
 
