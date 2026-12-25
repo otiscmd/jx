@@ -7,6 +7,7 @@
 *An archive of posts on X by some Japanese users who deny, downplay or glorify Japan's history of aggression. Inclusion is not endorsement. Please do not harass the authors. The site is available in eight languages.*
 
 - 帖子在立体空间里飘荡：拖动转动空间，单击让帖子飞到眼前，双击打开 X 原帖
+- 左上角菜单的“统计”：看帖子提到的词、点赞量、浏览量、发帖日期和时段，以及每个账号收录了几条，点图筛选帖子
 - 用浏览器插件在 X 上一键收录，站长审核后才会公开
 - 帖子的作者可以在网站的“说明”里申请移除
 - 没有第三方依赖，可以在自己电脑上运行，也可以部署上线

@@ -9,7 +9,7 @@
     set("total", POSTS.length);
     set("people", new Set(POSTS.map(p => p.handle.toLowerCase())).size);
     set("latest", [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, "0")).join("-"));
-    document.getElementById("motto").disabled = false;
+    document.getElementById("motto").disabled = document.getElementById("sum").disabled = false;
   }
 
   const rand = (a, b) => a + Math.random() * (b - a);
@@ -54,6 +54,15 @@
     return p => id ? p.url.endsWith("/" + id) : words.every(w => (p.hay ??= plain([p.name, p.handle, p.text].join("\n"))).includes(w));
   }
 
+  // 搜索框和统计看板的条件合在一起，都满足才算；没有条件时是 null
+  const want = { text: "", filter: null };
+  const wanted = () => {
+    const hit = want.text ? matches(want.text) : null, { filter } = want;
+    return hit && filter ? p => hit(p) && filter(p) : hit ?? filter;
+  };
+  // 菜单和看板靠这个消息更新条数
+  const tell = n => dispatchEvent(new CustomEvent("postsfound", { detail: { n, text: want.text, filtered: !!want.filter } }));
+
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.body.classList.add("still");
     for (const p of posts) {
@@ -63,9 +72,17 @@
       document.body.append(n);
       p.node = n;
     }
-    window.searchPosts = text => {
-      const hit = matches(text);
-      return posts.filter(p => !(p.node.hidden = !hit(p))).length;
+    const apply = () => {
+      const hit = wanted();
+      tell(posts.filter(p => !(p.node.hidden = !!hit && !hit(p))).length);
+    };
+    window.searchPosts = text => { want.text = text.trim(); apply(); };
+    window.scene = {
+      posts, matches: p => matches(want.text)(p),
+      filter(f) { want.filter = f; apply(); },
+      open(p) { mark(p, p.node); p.node.scrollIntoView({ block: "center" }); },
+      aside(px) { document.body.style.paddingRight = px ? px + 24 + "px" : ""; },
+      pause() {}, held: () => false
     };
     return;
   }
@@ -180,25 +197,29 @@
     return [r * Math.cos(a), (w * 2 - 1) * HALF, r * Math.sin(a)].map(v => v * SPREAD);
   }
 
+  // 右边 side 像素被统计看板占着，空间的中心移到剩下部分的正中
+  let side = 0, toSide = 0;
+
   // 搜到的帖子在旋转中心附近围成一圈，怎么转都留在画面里；其余的退远变淡
   const FRONT = 24;          // 这一圈最多几条，再多的留在原位
   const GATHER = .7;         // 飘过来、飘回去的秒数
   let found = null;          // 正在搜索时，是判断一条帖子算不算搜到的函数
-  window.searchPosts = text => {
-    const hit = text.trim() ? matches(text) : null;
+  window.searchPosts = text => { want.text = text.trim(); apply(); };
+  function apply() {
+    const hit = wanted();
     found = hit;
     held = null;
     for (const c of cards) { c.slot = null; c.hit = !!hit?.(c.post); }
-    if (!hit) return posts.length;
+    if (!hit) return tell(posts.length);
     const front = cards.filter(c => c.hit).sort((a, b) => b.m - a.m).slice(0, FRONT);
     // 搜到但还没轮到出场的，提前放进来
     for (let i = 0; i < waiting.length && front.length < FRONT;) {
       if (hit(waiting[i])) front.push(add(i)); else i++;
     }
-    const upright = innerHeight > innerWidth;      // 竖屏左右窄，改为上下错开
+    const wide = innerWidth - toSide, upright = innerHeight > wide;      // 竖屏左右窄，改为上下错开
     const n = front.length, lens = Math.max(innerWidth, innerHeight) * .85;
     const big = Math.min(.55, .62 / n ** .3);
-    const r = n < 2 ? 0 : Math.min(CORE, (innerWidth / 2 - Math.min(586, innerWidth * .88) * big / 2) / lens * (upright ? .6 : 1));
+    const r = n < 2 ? 0 : Math.min(CORE, (wide / 2 - Math.min(586, innerWidth * .88) * big / 2) / lens * (upright ? .6 : 1));
     const tall = Math.min(1, (n - 1) / (upright ? 4 : 8)) * Math.min(upright ? .3 : .22, (innerHeight / 2 - 110) / lens);
     front.forEach((c, i) => {
       const a = i * (n < 6 ? Math.PI * 2 / n : 2.39996);
@@ -207,8 +228,8 @@
       c.slot = [r * Math.cos(a), ((i + .5) / n * 2 - 1) * tall, r * Math.sin(a), big];
       if (!c.m) c.ring = [...c.slot];
     });
-    return posts.filter(hit).length;
-  };
+    tell(posts.filter(hit).length);
+  }
   function gather(c, dt) {
     const toward = (v, on) => on ? Math.min(1, v + dt / GATHER) : Math.max(0, v - dt / GATHER);
     c.m = toward(c.m, c.slot);
@@ -287,7 +308,7 @@
   });
   document.documentElement.addEventListener("pointerleave", () => { mouse.x = mouse.y = -1; });
   addEventListener("pointerdown", e => {
-    if (e.button !== 0 || !e.isPrimary || e.target.closest?.("dialog, .menu")) return;
+    if (e.button !== 0 || !e.isPrimary || e.target.closest?.("dialog, .menu, .board")) return;
     mouse.x = e.clientX; mouse.y = e.clientY;
     const c = cardAt(e);
     if (c && c === held) return;       // 停在中央的帖子留给双击和滚动
@@ -333,7 +354,7 @@
     const size = (PIVOT / away ** SHRINK) ** (1 - m) * (m ? c.ring[3] / away : 1) ** m;
     // k：0 是自由飘荡，1 是停在中央、正面朝前、原始大小
     const k = ease(c.k), free = 1 - k;
-    const cx = innerWidth / 2 + px / away * lens * free, cy = innerHeight / 2 + py / away * lens * free;
+    const wide = innerWidth - side, cx = wide / 2 + px / away * lens * free, cy = innerHeight / 2 + py / away * lens * free;
 
     // 完全在画面外的不画，省下显卡
     const reach = Math.hypot(c.seenW, c.seenH) / 2 * Math.max(1, size) * 1.3 * (size < 1 ? size + (1 - size) * k : 1);
@@ -347,7 +368,7 @@
     refine(c, size + (1 - size) * k);
     const { w, h, fine } = c;
     const [right, down, front] = axes(partly(facing(c), free));
-    const fit = 1 + (Math.min(1, (innerWidth - 20) / w, (innerHeight - 20) / h) - 1) * k;   // 停在中央时要能看全
+    const fit = 1 + (Math.min(1, (wide - 20) / w, (innerHeight - 20) / h) - 1) * k;   // 停在中央时要能看全
 
     const close = Math.min(1, (away - CLOSE) / (FADE - CLOSE));
     const fade = Math.min(1, c.t / 2) * (close + (1 - close) * m) * (1 - c.gone);
@@ -359,10 +380,13 @@
     c.node.style.transform = `translate(${cx - w * fine / 2}px, ${cy - h * fine / 2}px) scale(${fit}) perspective(${DEPTH}px) translateZ(${z}px) matrix3d(${[right, down, front].map(v => v.map(n => n.toFixed(5)).join() + ",0").join()},0,0,0,1) scale(${1 / fine})`;
   }
 
-  let last = performance.now();
+  let last = performance.now(), paused = false, asked = 0;
   function frame(now) {
+    asked = 0;
+    if (paused) return;
     const dt = Math.min(.05, Math.max(0, now - last) / 1000);
     last = now;
+    side = Math.abs(toSide - side) < .5 ? toSide : side + (toSide - side) * (1 - Math.exp(-dt * 8));
     turnSpace(dt);
     const R = axes(mul(spin(0, space.pitch), spin(1, space.yaw)));
     space.rows = [0, 1, 2].map(i => R.map(v => v[i]));
@@ -398,7 +422,28 @@
       }
       place(c);
     }
-    requestAnimationFrame(frame);
+    asked = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  asked = requestAnimationFrame(frame);
+
+  // 给统计看板用
+  window.scene = {
+    posts, matches: p => matches(want.text)(p),
+    filter(f) { want.filter = f; apply(); },
+    // 让一条帖子飞到中央，停到有人点别处为止
+    open(p) {
+      const i = waiting.indexOf(p), c = i < 0 ? cards.find(c => c.post === p) : add(i);
+      if (c) hold(c, true);
+    },
+    aside(px) {
+      if (px === toSide) return;
+      toSide = px;
+      if (found) apply();
+    },
+    pause(on) {
+      paused = on;
+      if (!on && !asked) { last = performance.now(); asked = requestAnimationFrame(frame); }
+    },
+    held: () => !!held
+  };
 })();

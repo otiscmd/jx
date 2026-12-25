@@ -1,0 +1,76 @@
+/* 右侧的统计看板，第一次点“统计”时才载入 */
+.board { position: fixed; z-index: 5100; right: 0; top: 0; bottom: 0; width: min(50vw, 760px); overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; touch-action: auto; cursor: auto;
+  padding: 0 20px 28px; background: rgba(232, 238, 241, .92); border-left: 1px solid rgba(40, 60, 75, .2); color: #1d2e3a; font: 15px/1.5 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  transform: translateX(100%); visibility: hidden; transition: transform .3s ease-out, visibility 0s .3s; }
+.board.open { transform: none; visibility: visible; transition-delay: 0s; }
+.board * { box-sizing: border-box; }
+.board button { border: 0; padding: 0; color: inherit; font: inherit; cursor: pointer; }
+.board .top { position: sticky; top: 0; z-index: 2; margin: 0 -20px; padding: 14px 20px 10px; background: #f6f9fa; border-bottom: 1px solid rgba(40, 60, 75, .16); }
+.board .top > div:first-child { display: flex; align-items: center; justify-content: space-between; }
+.board h2 { margin: 0; font-size: 17px; font-weight: 600; }
+.board .close { width: 40px; height: 40px; margin: -6px -8px -6px 0; border-radius: 50%; background: none; font-size: 24px; line-height: 1; }
+.board .close:hover { background: #e0e8ec; }
+/* 已选条件：只占一行，高度固定 */
+.board .picks { display: flex; align-items: center; gap: 10px; height: 44px; margin-top: 4px; }
+.board .picks .hint { margin: 0; }
+.board .chips { display: flex; gap: 6px; min-width: 0; padding: 5px 4px; margin-left: -4px; overflow-x: auto; scrollbar-width: none; }
+.board .chips:empty { display: none; }
+.board .chips button { flex: none; padding: 4px 11px; border-radius: 15px; background: #1d2e3a; color: #fff; font-size: 14px; white-space: nowrap; }
+.board .chips button:hover { background: #36505f; }
+.board .picks .all { flex: none; padding: 4px 12px; border-radius: 15px; background: #ffd93b; color: #b3001b; font-size: 14px; font-weight: 600; }
+.board .picks .all:hover { background: #ffe46e; }
+.board section { margin-top: 14px; padding: 14px 16px 16px; border-radius: 12px; background: #fff; }
+.board h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.board .hint { margin: 2px 0 0; color: #55646f; font-size: 13px; }
+.board .sums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 0; }
+.board .sums dt { color: #55646f; font-size: 13px; }
+.board .sums dd { margin: 0; font-size: 28px; line-height: 1.25; font-weight: 600; }
+
+.board .map { position: relative; margin-top: 12px; }
+.board .map button { position: absolute; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; border: 1px solid #fff; border-radius: 5px; color: #fff; line-height: 1.25; }
+.board .map b { font-weight: 600; white-space: nowrap; }
+.board .map .long { white-space: normal; overflow-wrap: anywhere; line-height: 1.1; }
+.board .map i { max-width: 100%; padding: 0 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 12px; }
+.board .map span { font-size: 13px; font-variant-numeric: tabular-nums; }
+.board .map button:hover { filter: brightness(1.12); }
+.board .map button[aria-pressed=true] { box-shadow: inset 0 0 0 3px #ffd93b; }
+
+.board .dots { display: block; width: 100%; margin-top: 12px; cursor: pointer; }
+.board .dots circle { fill: #2a78d6; }
+.board .dots .off { fill: #c6d0d7; }
+.board .dots .hot { fill: #0d1f2e; }
+.board .dots line { stroke: #a9b6bf; }
+.board .dots text { fill: #55646f; font-size: 12px; }
+
+.board .bars { display: flex; margin-top: 14px; border-bottom: 1px solid #a9b6bf; }
+.board .bars button { position: relative; flex: 1; min-width: 0; height: 110px; padding: 0 1px; background: none; }
+.board .hours button { height: 70px; }
+.board .bars i { position: absolute; left: 50%; bottom: 0; width: calc(100% - 2px); max-width: 24px; transform: translateX(-50%); border-radius: 4px 4px 0 0; background: #2a78d6; }
+.board .bars.some button:not([aria-pressed=true]) i { background: #a9c6ea; }
+.board .bars button:hover { background: rgba(40, 60, 75, .07); }
+.board .scale { position: relative; height: 20px; color: #55646f; font-size: 12px; }
+.board .scale span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+.board .scale .first { transform: none; }
+.board .scale .last { transform: translateX(-100%); }
+
+.board .lack { min-height: 20px; }
+.board table { width: 100%; margin-top: 8px; border-collapse: collapse; table-layout: fixed; }
+.board th { height: 32px; padding: 0; color: #55646f; font-size: 13px; font-weight: 400; text-align: left; }
+.board td { height: 48px; padding: 0; border-top: 1px solid rgba(40, 60, 75, .16); }
+.board td b, .board td span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.35; font-weight: 500; }
+.board td span { color: #55646f; font-size: 13px; }
+.board .n { width: 90px; text-align: right; font-variant-numeric: tabular-nums; }
+.board .more { display: block; margin: 14px auto 0; padding: 8px 18px; border-radius: 8px; background: #1d2e3a; color: #fff; }
+.board .more:hover { background: #36505f; }
+.board .note { margin: 16px 0 0; color: #55646f; font-size: 13px; }
+.board :focus-visible { outline: 3px solid #1c568f; outline-offset: 2px; }
+.board .map :focus-visible, .board .bars :focus-visible { outline-offset: -3px; }
+.board h2:focus, .board .dots:focus:not(:focus-visible) { outline: none; }
+.board [hidden] { display: none; }
+
+.tip { position: fixed; z-index: 5200; left: 0; top: 0; max-width: min(300px, 90vw); padding: 6px 10px; border-radius: 6px; background: #1d2e3a; color: #fff; font: 13px/1.45 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; pointer-events: none; box-shadow: 0 2px 10px rgba(40, 60, 75, .4); }
+.tip[hidden] { display: none; }
+.tip b { display: block; }
+
+@media (max-width: 899px) { .board { width: 100%; border: 0; padding: 0 12px 28px; } .board .top { margin: 0 -12px; padding-inline: 16px; } .board section { padding-inline: 12px; } .board .sums dd { font-size: 23px; } }
+@media (prefers-reduced-motion: reduce) { .board { transition: none; } }

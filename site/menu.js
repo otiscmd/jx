@@ -25,10 +25,16 @@
     front.ariaHidden = on;
     back.ariaHidden = !on;
   }
-  function search() {
-    const text = q.value.trim(), n = window.searchPosts?.(text);
-    $("count").textContent = !text || n === undefined ? "" : n ? i18n.t("找到 {x} 条", n) : i18n.t("没有找到");
+  const search = () => window.searchPosts?.(q.value);
+  // 搜索或统计看板改了条件后，float.js 会告诉这里剩几条
+  let now = { n: 0, text: "", filtered: false };
+  function tell() {
+    const found = now.n ? i18n.t("找到 {x} 条", now.n) : i18n.t("没有找到");
+    $("count").textContent = now.text ? found : "";
+    $("picked").textContent = now.filtered ? found : "";
+    menu.classList.toggle("filtering", now.filtered);
   }
+  addEventListener("postsfound", e => { now = e.detail; tell(); });
 
   $("logo").addEventListener("click", () => toggle(!menu.classList.contains("open")));
   $("motto").addEventListener("click", () => flip(!$("motto").classList.contains("flipped")));
@@ -37,6 +43,15 @@
     show("find");
     q.focus();
   });
+  // 统计看板的代码点了才下载
+  let loading = false;
+  $("sum").addEventListener("click", async () => {
+    if (loading) return;
+    loading = true;
+    try { const { flip } = await import("./stats.js"); toggle(false); flip(); } catch (e) { console.error("打不开统计", e); }
+    loading = false;
+  });
+  $("unpick").addEventListener("click", () => { window.scene.filter(null); $("logo").focus(); });
   for (const id of ["add", "info"]) $(id).addEventListener("click", () => show(null));
   document.addEventListener("close", () => { if (!document.querySelector("dialog[open]")) rest(); }, true);
   q.addEventListener("input", search);
@@ -48,7 +63,7 @@
 
   // 语言
   const langs = [...document.querySelectorAll("#langs button")];
-  const mark = () => { for (const b of langs) b.setAttribute("aria-pressed", b.value === i18n.lang); search(); };
+  const mark = () => { for (const b of langs) b.setAttribute("aria-pressed", b.value === i18n.lang); tell(); };
   $("lang").addEventListener("click", () => { if (menu.classList.contains("talking")) rest(); else show("lang"); });
   for (const b of langs) b.addEventListener("click", () => i18n.set(b.value));
   addEventListener("langchange", mark);
